@@ -214,6 +214,10 @@ blockquote + p { margin-top: 18px; }
 .say { position: absolute; left: var(--m); bottom: clamp(64px, 11svh, 120px); width: min(64vw, 900px); }
 html.js .say .steps { align-items: end; }
 .say p { max-width: 30rem; margin-top: clamp(16px, 1.8vw, 24px); font-weight: 400; }
+@media (min-aspect-ratio: 1/1) { /* the visiting card stands on the right: the lines keep to its left */
+  .ch-card .say { width: min(42vw, 640px); right: auto; }
+  .ch-card h3 { font-size: min(var(--t-l), 4.4vw); }
+}
 
 /* the last room */
 .end { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; }
@@ -257,7 +261,8 @@ html.js .say .steps { align-items: end; }
 /* ---------- fallbacks: no script, no WebGL ---------- */
 html.no-gl .cap, html:not(.js) .cap { display: none; }
 html.no-gl .pin, html:not(.js) .pin { isolation: isolate; }
-html.no-gl .pin::before, html:not(.js) .pin::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--deep) var(--bg) center / cover no-repeat; }
+html.no-gl .pin::before, html:not(.js) .pin::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--deep) var(--bg) var(--pos, center) / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { html.no-gl .ch-card .pin::before, html:not(.js) .ch-card .pin::before { background-size: auto 70%; background-position: 89% 0; } } /* tall screens: the card whole, the words beneath it */
 html.no-gl .pin::after, html:not(.js) .pin::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--deep); opacity: .74; }
 html.no-gl .ch-hero .pin::after, html.no-gl .ch-say .pin::after, html:not(.js) .ch-hero .pin::after, html:not(.js) .ch-say .pin::after { opacity: .5; }
 html:not(.js) .ch { height: auto; min-height: 100svh; margin-top: 0; }
@@ -419,8 +424,8 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
   </div>
 </section>
 
-<!-- 3 · the reformer room: what we look after -->
-<section class="ch ch-esp" id="especialitats" data-nav="especialitats" data-room="reformer" data-veil=".8" data-blur=".75" style="--hold:270;--lap:42;--bg:url(img/r-reformer.jpg)" aria-labelledby="esp-h">
+<!-- 3 · the springs at work: what we look after -->
+<section class="ch ch-esp" id="especialitats" data-nav="especialitats" data-room="molles" data-veil=".7" data-blur=".55" style="--hold:270;--lap:42;--bg:url(img/r-molles.jpg);--pos:40% 50%" aria-labelledby="esp-h">
   <div class="pin at-intro">
     <div class="intro">
       <h2 id="esp-h"><span class="ln"><span>en què</span></span> <span class="ln"><span><em>ens especialitzem</em></span></span></h2>
@@ -537,7 +542,7 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
     </div>
   </div>
 </section>
-<section class="ch ch-say" data-nav="espai" data-room="te" data-veil=".1" data-blur="0" data-side="say" style="--hold:125;--lap:42;--bg:url(img/r-te.jpg)" aria-label="La filosofia de l'atelier, continuació">
+<section class="ch ch-say ch-card" data-nav="espai" data-room="targeta" data-veil=".1" data-blur="0" data-side="say" style="--hold:125;--lap:42;--bg:url(img/r-targeta.jpg);--pos:76% 50%" aria-label="La filosofia de l'atelier, continuació">
   <div class="pin">
     <div class="say float">
       <div class="steps">
@@ -811,8 +816,8 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
   var chById = {}; chs.forEach(function (c) { if (c.id) chById[c.id] = c; });
   var vh = window.innerHeight, docH = 0, floatK = 1;
   var ROOMS = [
-    { name: 'sala', fx: .57, door: 0 }, { name: 'reformer', fx: .5, door: 0 }, { name: 'mural', fx: .6, door: 1 },
-    { name: 'buda', fx: .4, door: 2 }, { name: 'te', fx: .44, door: 3 }, { name: 'finestra', fx: .5, door: 4 }
+    { name: 'sala', fx: .57, door: 0 }, { name: 'molles', fx: .5, fxn: .4, door: 0 }, { name: 'mural', fx: .6, door: 1 },
+    { name: 'buda', fx: .4, door: 2 }, { name: 'targeta', fx: .75, door: 3, tz: .3, fit: .7, rs: .12 }, { name: 'finestra', fx: .5, door: 4 }
   ];
   var roomIdx = {}; ROOMS.forEach(function (r, i) { roomIdx[r.name] = i; });
   var trans = [];
@@ -1079,7 +1084,7 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
       uRes: { value: new THREE.Vector2(1, 1) }, uAsp: { value: 1 },
       uA: { value: new THREE.Vector4(0, 0, 1, 0) }, uB: { value: new THREE.Vector4(0, 0, 1, 0) },
       uA2: { value: new THREE.Vector2(0, 1) }, uB2: { value: new THREE.Vector2(0, 1) },
-      uFoc: { value: new THREE.Vector2(.5, .5) }, uPar: { value: new THREE.Vector2(0, 0) },
+      uFoc: { value: new THREE.Vector2(.5, .5) }, uFit: { value: new THREE.Vector2(1, 1) }, uSide: { value: new THREE.Vector2(.5, .5) }, uPar: { value: new THREE.Vector2(0, 0) },
       uDoor: { value: 0 }, uDoorS: { value: .15 }, uDoorY: { value: 0 }, uMode: { value: 0 }, uFlat: { value: reduce ? 1 : 0 }, uTime: { value: 0 },
       tP: { value: blank }, tQ: { value: blank }, uFr: { value: new THREE.Vector4(0, 0, 1, 1) }, uFk: { value: new THREE.Vector4(0, 0, 1, 0) },
       uFz: { value: new THREE.Vector2(1.05, 1.05) }, uFn: { value: 40 },
@@ -1092,39 +1097,40 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
         'precision highp float;',
         'varying vec2 vUv;',
         'uniform sampler2D tA, dA, tB, dB, tP, tQ;',
-        'uniform vec2 uRes, uFoc, uPar, uA2, uB2, uFz;',
+        'uniform vec2 uRes, uFoc, uFit, uSide, uPar, uA2, uB2, uFz;',
         'uniform vec4 uA, uB, uFr, uFk;',  // rooms: travel, blur, veil, fade · framed picture: its place, then change, presence, dissolve
         'uniform float uAsp, uDoor, uDoorS, uDoorY, uMode, uFlat, uTime, uFn;',
         'float gDep;',
         'uniform vec3 uDeep, uTint, uGlow;',
         'const float IA = 1.7777778;',
-        // cover the screen with the photograph, keeping its point of interest when the sides are cropped
-        'vec2 cover(vec2 p, float fx){',
+        // cover the screen with the photograph, keeping its point of interest when the sides are cropped; on a tall screen a room may step back (fit < 1) so its subject fits whole, hanging from the top
+        'vec2 cover(vec2 p, float fx, float fit){',
         '  float s = uAsp / IA;',
-        '  if (s < 1.0) return vec2(clamp(fx - s * .5, 0.0, 1.0 - s) + p.x * s, p.y);',
+        '  if (s < 1.0) { float w = min(s / fit, 1.0); return vec2(clamp(fx - w * .5, 0.0, 1.0 - w) + p.x * w, 1.0 - (1.0 - p.y) * (w / s)); }',
         '  return vec2(p.x, .5 + (p.y - .5) / s);',
         '}',
         // the camera walks forward: what is near grows faster than what is far
-        'vec3 room(sampler2D t, sampler2D d, vec2 v, float fx, float travel, float blur, float push){',
+        'vec3 room(sampler2D t, sampler2D d, vec2 v, float fx, float fit, float travel, float blur, float push){',
         '  vec2 c = v - .5, p = v; float dep = .5;',
         '  for (int i = 0; i < 3; i++) {',
-        '    dep = texture2D(d, cover(p, fx)).r;',
+        '    dep = texture2D(d, cover(p, fx, fit)).r;',
         '    p = .5 + c / ((1.04 + travel * (.07 + .22 * dep)) * push) + uPar * (dep - .42);',
         '  }',
         '  gDep = dep;',
-        '  vec2 q = cover(p, fx);',
+        '  vec2 q = cover(p, fx, fit);',
         '  vec3 col = texture2D(t, q).rgb;',
         '  if (blur > .02) {',
         '    float b = blur * 4.2; vec2 o = vec2(.00049, .00087) * exp2(b) * .7;',
         '    col = (texture2D(t, q + o, b).rgb + texture2D(t, q - o, b).rgb + texture2D(t, q + vec2(o.x, -o.y), b).rgb + texture2D(t, q + vec2(-o.x, o.y), b).rgb) * .25;',
         '  }',
+        '  if (fit < .999) col = mix(uDeep, col, smoothstep(0.0, .1, q.y));', // a room that has stepped back ends above the words: its foot melts into the green
         '  return col;',
         '}',
         // the green of the logo comes in with the veil; scrims sit only where words sit
-        'vec3 grade(vec3 col, float veil, float low){',
+        'vec3 grade(vec3 col, float veil, float low, float rs){',
         '  float l = dot(col, vec3(.299, .587, .114));',
         '  vec3 g = mix(col, uTint * (l * 1.2 + .02), .2 + veil * .62);',
-        '  float bottom = low * (1.0 - smoothstep(0.0, .66, vUv.y)) * mix(1.0, .5, smoothstep(.35, 1.0, vUv.x)) * .8;',
+        '  float bottom = low * (1.0 - smoothstep(0.0, .66, vUv.y)) * mix(1.0, rs, smoothstep(.35, 1.0, vUv.x)) * .8;',
         '  float top = .42 * smoothstep(.8, 1.0, vUv.y);',
         '  return mix(g, uDeep, clamp(veil + (bottom + top) * (1.0 - veil), 0.0, 1.0));',
         '}',
@@ -1141,10 +1147,10 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
         '  bool moving = uDoor > 0.0 && uFlat < .5;',
         '  if (moving && uMode > .5 && uMode < 1.5) { xe = 1.0 - sl; vA.x += (1.0 - xe) * .3; vB.x -= xe * .3; }', // a sliding panel: both rooms drift, the edge runs ahead of them
         '  if (moving && uMode > 3.5) { wS = .52 * sl; vA.x += vUv.x < .5 ? wS : -wS; }',                           // two shutters part from the middle
-        '  vec3 col = grade(mix(uDeep, room(tA, dA, vA, uFoc.x, uA.x, uA.y, uA2.y), uA.w), uA.z, uA2.x);',
+        '  vec3 col = grade(mix(uDeep, room(tA, dA, vA, uFoc.x, uFit.x, uA.x, uA.y, uA2.y), uA.w), uA.z, uA2.x, uSide.x);',
         '  float depA = gDep;',
         '  if (uDoor > 0.0) {',
-        '    vec3 b = grade(mix(uDeep, room(tB, dB, vB, uFoc.y, uB.x, uB.y, uB2.y), uB.w), uB.z, uB2.x);',
+        '    vec3 b = grade(mix(uDeep, room(tB, dB, vB, uFoc.y, uFit.y, uB.x, uB.y, uB2.y), uB.w), uB.z, uB2.x, uSide.y);',
         '    if (uFlat > .5) col = mix(col, b, smoothstep(.15, .85, tau));',
         '    else if (uMode < .5) {',                                                                   // 0 · the arch: we walk through a door
         '      vec2 p = (vUv - .5) * vec2(uAsp, 1.0); p.y -= uDoorY;',
@@ -1299,8 +1305,9 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
       return rm;
     }
     function travel(rm, y) { // most of the walk happens while the room is in plain view
-      if (reduce) return .3;
-      return .68 * eOut(clamp((y - rm.enter) / (2.6 * vh), 0, 1)) + .32 * clamp((y - rm.enter) / Math.max(1, rm.exit - rm.enter), 0, 1);
+      var k = rm.tz || 1;
+      if (reduce) return .3 * k;
+      return (.68 * eOut(clamp((y - rm.enter) / (2.6 * vh), 0, 1)) + .32 * clamp((y - rm.enter) / Math.max(1, rm.exit - rm.enter), 0, 1)) * k;
     }
 
     // a jump inside a chapter: the shape or the picture on screen is held, and flows into the one asked for
@@ -1343,7 +1350,10 @@ html:not(.js) .hint, html:not(.js) .sound { display: none; }
       u.uA2.value.set(ra.sl * open, 1 + settle * .07 + aPush);
       u.uB.value.set(travel(rb, ys), rb.sb + bBlur, rb.sv, rb.fade);
       u.uB2.value.set(rb.sl, 1 + bPush);
-      u.uFoc.value.set(ra.fx, rb.fx);
+      var tall = W < H;
+      u.uFoc.value.set(tall && ra.fxn ? ra.fxn : ra.fx, tall && rb.fxn ? rb.fxn : rb.fx);
+      u.uFit.value.set(tall && ra.fit ? ra.fit : 1, tall && rb.fit ? rb.fit : 1);
+      u.uSide.value.set(ra.rs == null ? .5 : tall ? 1 : ra.rs, rb.rs == null ? .5 : tall ? 1 : rb.rs);
       var asp = W / H;
       if (tr) { // once we are through, the way in keeps its last shape, so the light that drew it lets go quietly instead of snapping back
         var sl = tau * tau * (3 - 2 * tau);
